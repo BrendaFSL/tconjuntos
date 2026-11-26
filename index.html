@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examen · Teoría de conjuntos</title>
+<style>
+:root{
+  --ink:#1e1b4b; --text:#27272a; --muted:#6b7280; --line:#e5e7eb;
+  --accent:#4f46e5; --accent-d:#4338ca; --accent-l:#eef2ff;
+  --ok:#15803d; --ok-bg:#dcfce7; --bad:#b91c1c; --bad-bg:#fee2e2; --warn:#b45309; --warn-bg:#fef3c7;
+  --r:20px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; min-height:100vh; line-height:1.5; color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:linear-gradient(135deg,#1e1b4b 0%,#3730a3 55%,#0f766e 130%) fixed;
+}
+.m{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Cambria,"Times New Roman",serif;font-size:1.08em;white-space:nowrap}
+.hidden{display:none!important}
+
+/* decoración de fondo */
+.bg-symbols{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg-symbols span{position:absolute;color:#fff;opacity:.06;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-weight:700;user-select:none}
+
+.wrap{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:18px 16px 70px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;letter-spacing:.2px}
+.brand .logo{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-family:"Cambria Math",Georgia,serif;font-size:1.25rem}
+.who{font-size:.9rem;display:flex;align-items:center;gap:10px}
+.who b{font-weight:700}
+.linkbtn{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.linkbtn:hover{background:rgba(255,255,255,.25)}
+
+.card{background:#fff;border-radius:var(--r);box-shadow:0 22px 50px rgba(15,23,42,.35);padding:28px}
+@media(max-width:520px){.card{padding:20px 16px}}
+h1,h2{color:var(--ink);margin:0 0 6px;line-height:1.2}
+h1{font-size:1.7rem}
+.sub{color:var(--muted);margin:0 0 22px}
+
+/* formularios */
+label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px;color:var(--ink)}
+input[type=text],input[type=password]{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;font:inherit;background:#fff;transition:.15s}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(79,70,229,.15)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.small{font-size:.82rem;color:var(--muted)}
+.err{margin-top:14px;padding:10px 14px;border-radius:12px;background:var(--bad-bg);color:#7f1d1d;font-size:.92rem}
+.note{margin-top:14px;padding:10px 14px;border-radius:12px;background:var(--warn-bg);color:#78350f;font-size:.88rem}
+
+.btn{border:0;border-radius:12px;padding:12px 24px;font:inherit;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;box-shadow:0 4px 0 var(--accent-d);transition:transform .08s,box-shadow .08s,filter .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accent-d)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:#fff;color:var(--accent-d);box-shadow:none;border:2px solid #c7d2fe}
+.btn.block{width:100%;margin-top:22px}
+
+/* intro */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.pill{display:inline-block;background:var(--accent-l);color:var(--accent-d);border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:700}
+.rules{margin:16px 0 0;padding-left:20px;color:#3f3f46}
+.rules li{margin:6px 0}
+
+/* progreso */
+.progress{color:#fff;margin-bottom:14px}
+.progress .line{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600;margin-bottom:6px}
+.prog{height:10px;background:rgba(255,255,255,.2);border-radius:999px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#fbbf24,#34d399);transition:width .5s}
+
+/* pregunta */
+.qhead{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.qnum{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800}
+.pill.tag{background:#ecfdf5;color:#047857}
+.prompt{font-size:1.14rem;font-weight:650;color:var(--ink);margin:0 0 6px}
+.hint{color:var(--muted);font-size:.9rem;margin:0 0 16px}
+.enter{animation:slide .35s ease}
+@keyframes slide{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.96)}100%{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.shake{animation:shake .3s}
+.locked{pointer-events:none}
+
+/* opción múltiple / selección múltiple */
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;margin:8px 0;border:2px solid var(--line);background:#fff;border-radius:14px;font:inherit;color:inherit;cursor:pointer;transition:.15s}
+.opt:hover{border-color:#a5b4fc;background:#fafaff}
+.opt .key{flex:none;width:28px;height:28px;border-radius:8px;background:#f3f4f6;display:grid;place-items:center;font-weight:800;font-size:.85rem;color:#4b5563}
+.opt.multi .key{border-radius:7px}
+.opt.sel{border-color:var(--accent);background:var(--accent-l)}
+.opt.sel .key{background:var(--accent);color:#fff}
+.opt.multi.sel .key::after{content:"✓"}
+
+/* verdadero/falso */
+.tfrow{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.tfrow:last-child{border-bottom:0}
+.tfb{display:flex;gap:8px}
+.tfb button{min-width:88px;padding:8px 12px;border:2px solid var(--line);background:#fff;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;color:#52525b}
+.tfb button.sel{border-color:var(--accent);background:var(--accent-l);color:var(--accent-d)}
+.why{grid-column:1/-1;font-size:.9rem;color:#4b5563;background:#f9fafb;border-radius:10px;padding:8px 12px}
+
+/* arrastrar y soltar */
+.bank{display:flex;flex-wrap:wrap;gap:8px;min-height:58px;padding:12px;border:2px dashed #c7d2fe;border-radius:14px;background:#f8faff;margin-bottom:14px;align-items:center}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.zone{border:2px solid var(--line);border-radius:14px;padding:10px;min-height:112px;background:#fff;transition:.15s}
+.zone-title{font-weight:800;font-size:.95rem;color:var(--accent-d);margin-bottom:8px;text-align:center}
+.zone-items{display:flex;flex-wrap:wrap;gap:6px;min-height:42px;justify-content:center}
+.bank.over,.zone.over{background:var(--accent-l);border-color:var(--accent)}
+.chip{padding:8px 14px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;cursor:grab;user-select:none;box-shadow:0 3px 0 rgba(0,0,0,.18);touch-action:manipulation}
+.chip .m{white-space:nowrap}
+.chip.picked{outline:3px solid #fbbf24;transform:translateY(-2px)}
+.chip.dragging{opacity:.4}
+.chip small{display:block;font-weight:600;font-size:.72rem;opacity:.95}
+
+/* enlazar */
+.match{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0 80px}
+@media(max-width:560px){.match{gap:0 44px}}
+.mcol{display:flex;flex-direction:column;gap:12px}
+.mitem{padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;text-align:center;font:inherit;color:inherit;font-size:.95rem;min-height:48px;transition:border-color .15s,background .15s}
+.mitem:hover{border-color:#a5b4fc}
+.mitem.pick{border-color:#f59e0b;background:#fffbeb}
+.mitem small{display:block;font-size:.78rem;color:#065f46;font-weight:700;margin-top:3px}
+.mlines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+
+/* ordenar */
+.order{list-style:none;margin:0;padding:0}
+.oitem{display:flex;align-items:center;gap:10px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;margin:8px 0;background:#fff;cursor:grab}
+.oitem.over{border-color:var(--accent);background:var(--accent-l)}
+.grip{color:#a1a1aa;font-weight:900;letter-spacing:-2px}
+.otxt{flex:1}
+.oval{font-size:.82rem;font-weight:700;color:#065f46}
+.mv{width:34px;height:34px;border-radius:9px;border:2px solid var(--line);background:#fff;font-size:1rem;cursor:pointer}
+.mv:hover{border-color:var(--accent)}
+
+/* completar */
+.fill{font-size:1.08rem;line-height:2.4}
+.fill select{font:inherit;font-size:1rem;padding:6px 10px;border:2px solid #c7d2fe;border-radius:10px;background:#f8faff;margin:0 4px;max-width:100%}
+.fix{font-size:.82rem;font-weight:700;color:#065f46;margin-left:2px}
+.txt-in{max-width:320px;font-size:1.1rem;font-weight:600;text-align:center}
+
+/* Venn */
+.venn{width:100%;max-width:450px;display:block;margin:6px auto 0}
+.venn .reg{fill:#eef2ff;cursor:pointer;transition:fill .15s}
+.venn .reg:hover{fill:#c7d2fe}
+.venn .reg.sel{fill:rgba(79,70,229,.6)}
+.venn .reg.right{fill:rgba(22,163,74,.62)}
+.venn .reg.wrong{fill:rgba(220,38,38,.55)}
+.venn .reg.missed{fill:rgba(22,163,74,.25)}
+.venn .ol{fill:none;stroke:#4338ca;stroke-width:3;pointer-events:none}
+.venn .ub{fill:none;stroke:#6366f1;stroke-width:2.5;pointer-events:none}
+.venn text{font-family:"Cambria Math",Georgia,serif;font-weight:700;fill:#312e81;pointer-events:none}
+.legend{display:none;justify-content:center;gap:14px;flex-wrap:wrap;font-size:.8rem;color:#52525b;margin-top:10px}
+.legend.on{display:flex}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* estados */
+.opt.right,.mitem.right,.oitem.right,.tfb button.right,.txt-in.right,.fill select.right{border-color:#16a34a;background:var(--ok-bg)}
+.opt.wrong,.mitem.wrong,.oitem.wrong,.tfb button.wrong,.txt-in.wrong,.fill select.wrong{border-color:#dc2626;background:var(--bad-bg)}
+.opt.missed,.tfb button.missed{border:2px dashed #16a34a;background:#f0fdf4}
+.chip.right{background:#16a34a}
+.chip.wrong{background:#dc2626}
+
+/* retroalimentación */
+.fb{margin-top:20px;padding:16px 18px;border-radius:14px;animation:pop .35s}
+.fb h3{margin:0 0 4px;font-size:1.05rem}
+.fb p{margin:4px 0 0}
+.fb.ok{background:var(--ok-bg);color:#14532d}
+.fb.part{background:var(--warn-bg);color:#78350f}
+.fb.bad{background:var(--bad-bg);color:#7f1d1d}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+
+/* resultados */
+.score-top{display:flex;align-items:center;gap:24px;flex-wrap:wrap;justify-content:center}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{transform:rotate(-90deg)}
+.ring .bgc{stroke:#e5e7eb}
+.ring .fgc{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.ring .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .mid b{font-size:2rem;color:var(--ink);line-height:1}
+.ring .mid span{font-size:.78rem;color:var(--muted)}
+.score-info{text-align:left;min-width:200px}
+.score-info h2{font-size:1.5rem}
+.bigline{font-size:1.05rem;margin:4px 0}
+.send{margin:20px 0 0;padding:12px 16px;border-radius:12px;font-size:.92rem;background:#f4f4f5;color:#3f3f46}
+.send.ok{background:var(--ok-bg);color:#14532d}
+.send.fail{background:var(--bad-bg);color:#7f1d1d}
+.send .btn{margin-top:10px;padding:8px 16px;font-size:.9rem}
+.review{margin:22px 0 0;padding:0;list-style:none}
+.review li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.review .ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:.85rem}
+.ic.ok{background:#16a34a}.ic.part{background:#d97706}.ic.bad{background:#dc2626}
+.review .pts{margin-left:auto;font-weight:700;color:var(--ink);white-space:nowrap}
+.review .typ{color:var(--muted);font-size:.8rem}
+.weak{margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--accent-l);color:var(--ink);font-size:.95rem}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#111827;color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.3s;pointer-events:none;z-index:60;font-size:.92rem;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+</style>
+</head>
+<body>
+
+<div class="bg-symbols" aria-hidden="true">
+  <span style="left:6%;top:8%;font-size:120px;transform:rotate(-12deg)">∪</span>
+  <span style="left:78%;top:6%;font-size:150px;transform:rotate(10deg)">∩</span>
+  <span style="left:12%;top:58%;font-size:140px;transform:rotate(8deg)">∈</span>
+  <span style="left:70%;top:52%;font-size:170px;transform:rotate(-8deg)">∅</span>
+  <span style="left:40%;top:80%;font-size:130px;transform:rotate(14deg)">⊆</span>
+  <span style="left:44%;top:22%;font-size:100px;transform:rotate(-6deg)">℘</span>
+</div>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">∪</div><span>Teoría de conjuntos</span></div>
+    <div class="who hidden" id="who"><span>👤 <b id="who-name"></b></span><button class="linkbtn" id="btn-logout" type="button">Salir</button></div>
+  </header>
+
+  <!-- LOGIN -->
+  <section id="screen-login" class="screen">
+    <div class="card enter">
+      <h1>Bienvenido(a) 👋</h1>
+      <p class="sub">Inicia sesión para presentar tu examen. Tus resultados se guardarán automáticamente.</p>
+      <form id="login-form" autocomplete="off" novalidate>
+        <label for="f-nombre">Nombre completo</label>
+        <input type="text" id="f-nombre" placeholder="Ej. Ana López Martínez" maxlength="100" required>
+        <div class="row2">
+          <div><label for="f-mat">Matrícula / ID</label><input type="text" id="f-mat" placeholder="Ej. 20231045" maxlength="30" required></div>
+          <div><label for="f-grupo">Grupo</label><input type="text" id="f-grupo" placeholder="Ej. 3A" maxlength="30"></div>
+        </div>
+        <label for="f-clave">Clave <span class="small">(si tu profesor(a) te dio una)</span></label>
+        <input type="password" id="f-clave" placeholder="••••••" maxlength="60" autocomplete="off">
+        <div class="err hidden" id="login-err" role="alert"></div>
+        <div class="note hidden" id="demo-note">⚠️ <b>Modo de prueba:</b> todavía no se configuró la URL del Apps Script (<code>API_URL</code>), así que los resultados <b>no</b> se están guardando en la hoja de cálculo.</div>
+        <button class="btn block" id="btn-login" type="submit">Entrar</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- INTRO -->
+  <section id="screen-intro" class="screen hidden">
+    <div class="card enter">
+      <h1 id="intro-title">Examen de teoría de conjuntos</h1>
+      <p class="sub" id="intro-sub"></p>
+      <div class="chips" id="intro-chips"></div>
+      <ul class="rules">
+        <li>Después de cada pregunta pulsa <b>Comprobar</b>: verás al instante si acertaste y <b>por qué</b>.</li>
+        <li>Una vez comprobada, la respuesta ya no se puede cambiar.</li>
+        <li>Algunas preguntas dan <b>puntos parciales</b> (por ejemplo, si aciertas 3 de 5 enlaces).</li>
+        <li>En las de arrastrar puedes <b>tocar</b> el elemento y luego tocar la zona, si estás en el celular.</li>
+        <li>Al final verás tu puntuación y se enviará a tu profesor(a). <b>No cierres la página</b> hasta ver el mensaje de envío.</li>
+      </ul>
+      <div class="err hidden" id="intro-err"></div>
+      <button class="btn block" id="btn-start" type="button">Comenzar examen →</button>
+    </div>
+  </section>
+
+  <!-- EXAMEN -->
+  <section id="screen-exam" class="screen hidden">
+    <div class="progress">
+      <div class="line"><span id="p-text">Pregunta 1 de 1</span><span id="p-score">Puntos: 0</span></div>
+      <div class="prog"><i id="p-bar"></i></div>
+    </div>
+    <div class="card" id="qcard"></div>
+  </section>
+
+  <!-- RESULTADOS -->
+  <section id="screen-result" class="screen hidden">
+    <div class="card enter">
+      <div class="score-top">
+        <div class="ring">
+          <svg width="150" height="150" viewBox="0 0 150 150"><circle class="bgc" cx="75" cy="75" r="64" fill="none" stroke-width="14"/><circle class="fgc" id="ring-fg" cx="75" cy="75" r="64" fill="none" stroke-width="14" stroke-dasharray="402.12" stroke-dashoffset="402.12"/></svg>
+          <div class="mid"><div><b id="r-pct">0%</b><br><span>de aciertos</span></div></div>
+        </div>
+        <div class="score-info">
+          <h2 id="r-title">¡Listo!</h2>
+          <div class="bigline">Puntos: <b id="r-pts"></b></div>
+          <div class="bigline">Calificación: <b id="r-grade"></b> / 10</div>
+          <div class="small" id="r-time"></div>
+        </div>
+      </div>
+      <div class="send" id="send-box">Enviando resultados…</div>
+      <div class="weak hidden" id="weak"></div>
+      <h2 style="margin-top:26px;font-size:1.15rem">Resumen por pregunta</h2>
+      <ul class="review" id="review"></ul>
+    </div>
+  </section>
+</div>
+
+<script>
+'use strict';
+
+/* ==========================================================================
+   CONFIGURACIÓN  ← lo único que tienes que editar en este archivo
+   ========================================================================== */
+const CONFIG = {
+  // Pega aquí la URL de tu aplicación web de Apps Script (termina en /exec)
+  API_URL: 'https://script.google.com/macros/s/AKfycbzMlXa-FKRmXxtPLEQQucUfYLjLefO4IhEC4fdAxCUPO2VXs6HHF5bVB4ttKQQE4qW3/exec',
+  TITULO: 'Examen de teoría de conjuntos',
+  BARAJAR_PREGUNTAS: false,   // true = cada alumno ve las preguntas en distinto orden
+  BARAJAR_OPCIONES: true,     // baraja las opciones de las preguntas de opción múltiple
+  TIMEOUT_MS: 25000
+};
+const DEMO = !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(CONFIG.API_URL);
+
+/* ==========================================================================
+   UTILIDADES
+   ========================================================================== */
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (s, r = document) => r.querySelector(s);
+const M = s => `<span class="m">${s}</span>`;           // texto matemático
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+const r2 = n => Math.round(n * 100) / 100;
+const fmt = n => (Math.round(n * 100) / 100).toString().replace('.', ',');
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(kid));
+  }
+  return el;
+}
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ==========================================================================
+   BANCO DE PREGUNTAS
+   Tipos: mcq · multi · tf · match · classify · fill · order · venn · num · text
+   ========================================================================== */
+const EXAM = [
+  { t: 'mcq', tag: 'Definición de conjunto',
+    q: '¿Cuál de las siguientes ideas describe mejor lo que es un <b>conjunto</b>?',
+    opts: [
+      'Una colección bien definida de objetos distintos: para cualquier objeto se puede decidir si pertenece o no.',
+      'Una lista ordenada de objetos en la que los elementos pueden repetirse.',
+      'Una colección formada únicamente por números.',
+      'Cualquier grupo de cosas, aunque no quede claro cuáles lo integran.'],
+    ans: 0,
+    exp: 'Un conjunto queda determinado por sus elementos: no importa el orden ni las repeticiones, y la colección debe estar <b>bien definida</b>. Sus elementos pueden ser de cualquier tipo, no solo números.' },
+
+  { t: 'tf', tag: 'Igualdad y conjunto vacío',
+    q: 'Decide si cada afirmación es verdadera o falsa.',
+    items: [
+      { s: M('{1, 2, 2, 3} = {1, 2, 3}'), a: true,  why: 'Las repeticiones no cambian al conjunto: solo importa <i>qué</i> elementos tiene.' },
+      { s: M('{a, b} = {b, a}'),           a: true,  why: 'El orden en que se escriben los elementos es irrelevante.' },
+      { s: M('∅ ∈ ∅'),                    a: false, why: 'El vacío no tiene elementos, así que nada le pertenece, ni siquiera ∅.' },
+      { s: M('∅ ⊆ A') + ' para cualquier conjunto ' + M('A'), a: true, why: 'No existe ningún elemento de ∅ que no esté en A, así que la inclusión se cumple (por vacuidad).' },
+      { s: M('{∅} = ∅'),                  a: false, why: M('{∅}') + ' tiene <b>un</b> elemento (el conjunto vacío); ∅ no tiene ninguno.' }
+    ] },
+
+  { t: 'match', tag: 'Notación básica',
+    q: 'Enlaza cada símbolo con su significado.',
+    pairs: [
+      [M('x ∈ A'),   'El elemento x pertenece al conjunto A'],
+      [M('A ⊆ B'),   'Todo elemento de A también es elemento de B'],
+      [M('℘(A)'),    'Conjunto de todos los subconjuntos de A'],
+      [M('|A|'),     'Número de elementos de A'],
+      [M('A × B'),   'Pares ordenados (a, b) con a ∈ A y b ∈ B']],
+    extras: ['Elementos que están en A y también en B'],
+    exp: M('∈') + ' relaciona un <b>elemento</b> con un conjunto; ' + M('⊆') + ' relaciona <b>dos conjuntos</b>. La frase «elementos en A y en B» describe ' + M('A ∩ B') + ', que aquí sobraba.' },
+
+  { t: 'classify', tag: 'Operaciones entre conjuntos',
+    q: `Sean ${M('A = {1, 2, 3, 4}')}, ${M('B = {3, 4, 5, 6}')} y el universo ${M('U = {1, 2, 3, 4, 5, 6, 7}')}. Clasifica cada número según la región a la que pertenece.`,
+    zones: [M('A ∩ B'), M('A − B'), M('B − A'), M('(A ∪ B)<sup>c</sup>')],
+    items: [ { t: '1', a: 1 }, { t: '2', a: 1 }, { t: '3', a: 0 }, { t: '4', a: 0 }, { t: '5', a: 2 }, { t: '6', a: 2 }, { t: '7', a: 3 } ],
+    exp: `${M('A ∩ B = {3, 4}')} (en ambos), ${M('A − B = {1, 2}')} (solo en A), ${M('B − A = {5, 6}')} (solo en B) y el ${M('7')} no está en A ni en B, así que está en el complemento de la unión.` },
+
+  { t: 'fill', tag: 'Subconjuntos',
+    q: 'Completa la definición eligiendo la opción correcta en cada espacio.',
+    text: 'Si todo elemento de A también es elemento de B, decimos que A es un [[0]] de B y escribimos A [[1]] B. Si además A ≠ B, decimos que es un subconjunto [[2]].',
+    blanks: [ { o: ['subconjunto', 'elemento', 'complemento'], a: 'subconjunto' },
+              { o: ['⊆', '∈', '∪'], a: '⊆' },
+              { o: ['propio', 'vacío', 'universal'], a: 'propio' } ],
+    exp: 'La inclusión ' + M('A ⊆ B') + ' permite que A = B; cuando además hay al menos un elemento de B que no está en A, se llama subconjunto <b>propio</b> (' + M('A ⊂ B') + ').' },
+
+  { t: 'multi', tag: 'Pertenencia vs. inclusión',
+    q: `Sea ${M('A = {1, {2}, 3}')}. Selecciona <b>todas</b> las afirmaciones verdaderas.`,
+    opts: [
+      { t: M('1 ∈ A'), c: true }, { t: M('2 ∈ A'), c: false }, { t: M('{2} ∈ A'), c: true },
+      { t: M('{2} ⊆ A'), c: false }, { t: M('{1, 3} ⊆ A'), c: true } ],
+    exp: `Los elementos de A son <b>1</b>, <b>{2}</b> y <b>3</b> (el conjunto {2} es un elemento más). Por eso ${M('2 ∈ A')} es falso, y ${M('{2} ⊆ A')} también, porque para eso el 2 tendría que ser elemento de A.` },
+
+  { t: 'venn', tag: 'Diagramas de Venn',
+    q: `Sombrea la región que representa ${M('A Δ B')} (diferencia simétrica: los elementos que están en A <b>o</b> en B, pero <b>no en ambos</b>).`,
+    ans: ['a', 'b'],
+    exp: 'La diferencia simétrica es ' + M('(A − B) ∪ (B − A)') + ': las dos “lunas”, sin la intersección y sin el exterior.' },
+
+  { t: 'venn', tag: 'Diagramas de Venn',
+    q: `Sombrea la región que representa ${M('A<sup>c</sup> ∪ B')}.`,
+    ans: ['ab', 'b', 'o'],
+    exp: `${M('A<sup>c</sup>')} es todo lo que queda fuera de A (parte solo de B + exterior). Al unirlo con B se suma la intersección. Lo único que queda sin sombrear es ${M('A − B')}.` },
+
+  { t: 'order', tag: 'Cardinalidad',
+    q: 'Ordena de <b>menor a mayor</b> según su cardinalidad (número de elementos).',
+    items: [ M('∅'), M('{∅}'), M('{a, b}'), M('℘({a, b})'), M('{1, 2, 3} × {x, y}') ],
+    vals: ['0 elementos', '1 elemento', '2 elementos', '4 elementos', '6 elementos'],
+    exp: `${M('|∅| = 0')}; ${M('{∅}')} tiene un elemento (el vacío); ${M('{a, b}')} tiene 2; ${M('℘({a, b}) = {∅, {a}, {b}, {a, b}}')} tiene 4; y el producto cartesiano tiene ${M('3 · 2 = 6')}.` },
+
+  { t: 'num', tag: 'Conjunto potencia',
+    q: `Si un conjunto ${M('A')} tiene <b>4 elementos</b>, ¿cuántos elementos tiene su conjunto potencia ${M('℘(A)')}?`,
+    ans: ['16', 'dieciseis'], ph: 'Escribe un número',
+    exp: 'Para formar un subconjunto, cada elemento de A puede estar o no estar: 2 · 2 · 2 · 2 = ' + M('2<sup>4</sup> = 16') + '. En general, ' + M('|℘(A)| = 2<sup>|A|</sup>') + '.' },
+
+  { t: 'mcq', tag: 'Leyes de De Morgan',
+    q: `Según las leyes de De Morgan, ${M('(A ∪ B)<sup>c</sup>')} es igual a:`,
+    opts: [ M('A<sup>c</sup> ∩ B<sup>c</sup>'), M('A<sup>c</sup> ∪ B<sup>c</sup>'), M('A<sup>c</sup> ∩ B'), M('(A ∩ B)<sup>c</sup>') ],
+    ans: 0,
+    exp: 'Estar fuera de la unión significa no estar en A <b>y</b> no estar en B a la vez: ' + M('A<sup>c</sup> ∩ B<sup>c</sup>') + '. La otra ley dice que ' + M('(A ∩ B)<sup>c</sup> = A<sup>c</sup> ∪ B<sup>c</sup>') + '.' },
+
+  { t: 'classify', tag: 'Pertenencia vs. inclusión',
+    q: 'Arrastra cada caso al símbolo que <b>sí</b> describe la relación correcta entre los dos objetos.',
+    zones: [M('∈') + ' (pertenece a)', M('⊆') + ' (está contenido en)'],
+    items: [
+      { t: M('2  y  {1, 2, 3}'), a: 0 }, { t: M('{2}  y  {1, 2, 3}'), a: 1 },
+      { t: M('ℕ  y  ℤ'), a: 1 }, { t: M('5  y  ℕ'), a: 0 }, { t: M('{1}  y  ℘({1, 2})'), a: 0 } ],
+    exp: `Un número es <i>elemento</i> de un conjunto (${M('2 ∈ {1, 2, 3}')}); un conjunto está <i>contenido</i> en otro (${M('ℕ ⊆ ℤ')}). El caso engañoso: ${M('{1}')} es un <b>elemento</b> de ${M('℘({1, 2})')}, pero no un subconjunto suyo, porque 1 no es un subconjunto de {1, 2}.` },
+
+  { t: 'mcq', tag: 'Producto cartesiano',
+    q: `Sean ${M('A = {1, 2}')} y ${M('B = {a, b, c}')}. ¿Cuál afirmación es <b>verdadera</b>?`,
+    opts: [ `${M('(1, a) ∈ A × B')}, pero ${M('(a, 1) ∉ A × B')}`, `${M('A × B = B × A')}`, `${M('A × B')} tiene 5 elementos`, `${M('(1, a) = {1, a}')}` ],
+    ans: 0,
+    exp: 'En un par ordenado <b>importa el orden</b>: (1, a) ≠ (a, 1). Por eso el producto cartesiano no es conmutativo, y ' + M('|A × B| = 2 · 3 = 6') + ', no 5. Además, un par ordenado no es lo mismo que el conjunto {1, a}.' },
+
+  { t: 'text', tag: 'Conjunto vacío',
+    q: 'El conjunto que no tiene ningún elemento se llama conjunto…',
+    ans: ['vacio', 'nulo'], ph: 'Escribe la palabra',
+    exp: 'Es el <b>conjunto vacío</b>, que se escribe ' + M('∅') + ' o ' + M('{ }') + '. Es único y es subconjunto de todos los conjuntos.' },
+
+  { t: 'multi', tag: 'Particiones',
+    q: `Sea ${M('U = {1, 2, 3, 4, 5, 6}')}. Selecciona las colecciones que son una <b>partición</b> de U (bloques no vacíos, disjuntos dos a dos y cuya unión es U).`,
+    opts: [
+      { t: M('{{1, 2}, {3, 4}, {5, 6}}'), c: true },
+      { t: M('{{1, 2, 3}, {3, 4}, {5, 6}}'), c: false },
+      { t: M('{{1, 2}, {3, 4}}'), c: false },
+      { t: M('{{1, 2, 3, 4, 5, 6}}'), c: true },
+      { t: M('{∅, {1, 2, 3}, {4, 5, 6}}'), c: false } ],
+    exp: 'La 2.ª falla porque el 3 está en dos bloques (no son disjuntos); la 3.ª no cubre el 5 ni el 6; la 5.ª tiene un bloque vacío. Un solo bloque igual a U <b>sí</b> es una partición (la más simple).' },
+
+  { t: 'match', tag: 'Propiedades de las operaciones',
+    q: 'Enlaza cada igualdad con el nombre de la ley que expresa.',
+    pairs: [
+      [M('A ∪ B = B ∪ A'), 'Ley conmutativa'],
+      [M('A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C)'), 'Ley distributiva'],
+      [M('(A ∪ B)<sup>c</sup> = A<sup>c</sup> ∩ B<sup>c</sup>'), 'Ley de De Morgan'],
+      [M('A ∪ ∅ = A'), 'Ley de identidad'],
+      [M('A ∪ A = A'), 'Ley de idempotencia']],
+    exp: 'Conmutativa: cambia el orden. Distributiva: una operación “se reparte” sobre la otra. De Morgan: relaciona complemento con unión/intersección. Identidad: el vacío no aporta nada a la unión. Idempotencia: repetir el mismo conjunto no cambia el resultado.' },
+
+  { t: 'mcq', tag: 'Igualdad de conjuntos',
+    q: `Para demostrar que dos conjuntos son iguales, ${M('A = B')}, lo que se debe probar es que:`,
+    opts: [ M('A ⊆ B') + ' <b>y</b> ' + M('B ⊆ A'), M('A ⊆ B'), M('|A| = |B|'), M('A ∩ B ≠ ∅') ],
+    ans: 0,
+    exp: 'Es el principio de <b>doble inclusión</b> (extensionalidad): mismos elementos en ambos sentidos. Tener la misma cardinalidad no basta: ' + M('{1, 2}') + ' y ' + M('{3, 4}') + ' tienen 2 elementos y son distintos.' }
+];
+
+const TYPE_LABEL = { mcq: 'Opción múltiple', multi: 'Selección múltiple', tf: 'Verdadero / Falso', match: 'Enlazar', classify: 'Arrastrar y soltar',
+  fill: 'Completar', order: 'Ordenar', venn: 'Diagrama de Venn', num: 'Respuesta numérica', text: 'Respuesta corta' };
+const TYPE_HINT = { mcq: 'Elige una opción.', multi: 'Puede haber más de una respuesta correcta.', tf: 'Marca V o F en cada afirmación.',
+  match: 'Toca un elemento de la izquierda y luego su pareja de la derecha. Toca de nuevo para deshacer.',
+  classify: 'Arrastra cada elemento a su zona (o tócalo y luego toca la zona).', fill: 'Elige una opción en cada espacio.',
+  order: 'Arrastra los elementos o usa las flechas ↑ ↓.', venn: 'Toca las regiones del diagrama para sombrearlas.',
+  num: '', text: '' };
+const INCOMPLETE = { mcq: 'Elige una opción primero.', multi: 'Selecciona al menos una opción.', tf: 'Responde todas las afirmaciones.',
+  match: 'Enlaza todos los elementos de la izquierda.', classify: 'Coloca todos los elementos en una zona.', fill: 'Completa todos los espacios.',
+  order: '', venn: 'Sombrea al menos una región.', num: 'Escribe tu respuesta.', text: 'Escribe tu respuesta.' };
+
+/* ==========================================================================
+   RENDERIZADORES  (cada uno devuelve { complete(), check() })
+   check() marca visualmente aciertos/errores y devuelve { score:0..1, hit, total }
+   ========================================================================== */
+const R = {};
+
+/* --- opción múltiple --- */
+R.mcq = (q, body) => {
+  const order = CONFIG.BARAJAR_OPCIONES ? shuffle(q.opts.map((t, i) => ({ t, i }))) : q.opts.map((t, i) => ({ t, i }));
+  let sel = null;
+  const items = order.map((o, k) => {
+    const el = h('button', { type: 'button', class: 'opt' }, h('span', { class: 'key' }, String.fromCharCode(65 + k)), h('span', { class: 'txt', html: o.t }));
+    el.addEventListener('click', () => { sel = o.i; items.forEach(x => x.el.classList.toggle('sel', x.el === el)); });
+    return { o, el };
+  });
+  body.append(...items.map(x => x.el));
+  return {
+    complete: () => sel !== null,
+    check() {
+      items.forEach(x => { if (x.o.i === q.ans) x.el.classList.add('right'); else if (x.o.i === sel) x.el.classList.add('wrong'); });
+      return { score: sel === q.ans ? 1 : 0, hit: sel === q.ans ? 1 : 0, total: 1 };
+    }
+  };
+};
+
+/* --- selección múltiple (casillas) --- */
+R.multi = (q, body) => {
+  const items = shuffle(q.opts.map((o, i) => ({ ...o, i }))).map(o => {
+    const el = h('button', { type: 'button', class: 'opt multi' }, h('span', { class: 'key' }), h('span', { class: 'txt', html: o.t }));
+    o.el = el; o.on = false;
+    el.addEventListener('click', () => { o.on = !o.on; el.classList.toggle('sel', o.on); });
+    return o;
+  });
+  body.append(...items.map(x => x.el));
+  return {
+    complete: () => items.some(x => x.on),
+    check() {
+      const total = items.filter(x => x.c).length; let hit = 0, wrong = 0;
+      items.forEach(x => {
+        if (x.c && x.on) { hit++; x.el.classList.add('right'); }
+        else if (x.c && !x.on) x.el.classList.add('missed');
+        else if (!x.c && x.on) { wrong++; x.el.classList.add('wrong'); }
+      });
+      return { score: Math.max(0, (hit - wrong) / total), hit, total };
+    }
+  };
+};
+
+/* --- verdadero / falso --- */
+R.tf = (q, body) => {
+  const ans = q.items.map(() => null);
+  const rows = q.items.map((it, i) => {
+    const bV = h('button', { type: 'button' }, 'Verdadero'), bF = h('button', { type: 'button' }, 'Falso');
+    const pick = v => { ans[i] = v; bV.classList.toggle('sel', v === true); bF.classList.toggle('sel', v === false); };
+    bV.addEventListener('click', () => pick(true)); bF.addEventListener('click', () => pick(false));
+    const why = h('div', { class: 'why hidden', html: (it.a ? '✔ Verdadero. ' : '✘ Falso. ') + it.why });
+    const row = h('div', { class: 'tfrow' }, h('div', { html: it.s }), h('div', { class: 'tfb' }, bV, bF), why);
+    return { bV, bF, why, row };
+  });
+  body.append(...rows.map(r => r.row));
+  return {
+    complete: () => ans.every(a => a !== null),
+    check() {
+      let hit = 0;
+      rows.forEach((r, i) => {
+        const ok = ans[i] === q.items[i].a; if (ok) hit++;
+        const chosen = ans[i] ? r.bV : r.bF, correct = q.items[i].a ? r.bV : r.bF;
+        chosen.classList.remove('sel'); chosen.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) correct.classList.add('missed');
+        r.why.classList.remove('hidden');
+      });
+      return { score: hit / q.items.length, hit, total: q.items.length };
+    }
+  };
+};
+
+/* --- arrastrar y soltar: clasificar --- */
+R.classify = (q, body) => {
+  const place = q.items.map(() => -1);
+  let sel = null;
+  const bank = h('div', { class: 'bank' });
+  const zEls = q.zones.map(z => { const box = h('div', { class: 'zone-items' }); return { box, el: h('div', { class: 'zone' }, h('div', { class: 'zone-title', html: z }), box) }; });
+  const chips = {};
+  const move = (i, zi) => { place[i] = zi; (zi < 0 ? bank : zEls[zi].box).append(chips[i]); chips[i].classList.remove('picked'); if (sel === i) sel = null; };
+  shuffle(q.items.map((it, i) => ({ ...it, i }))).forEach(it => {
+    const c = h('div', { class: 'chip', draggable: 'true', html: it.t });
+    chips[it.i] = c;
+    c.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', String(it.i)); e.dataTransfer.effectAllowed = 'move'; setTimeout(() => c.classList.add('dragging'), 0); });
+    c.addEventListener('dragend', () => c.classList.remove('dragging'));
+    c.addEventListener('click', e => { e.stopPropagation(); if (sel !== null && sel !== it.i) chips[sel].classList.remove('picked'); sel = sel === it.i ? null : it.i; c.classList.toggle('picked', sel === it.i); });
+    bank.append(c);
+  });
+  [[bank, -1], ...zEls.map((z, zi) => [z.el, zi])].forEach(([el, zi]) => {
+    el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); });
+    el.addEventListener('dragleave', () => el.classList.remove('over'));
+    el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); const i = parseInt(e.dataTransfer.getData('text/plain'), 10); if (!isNaN(i) && chips[i]) move(i, zi); });
+    el.addEventListener('click', () => { if (sel !== null) move(sel, zi); });
+  });
+  body.append(bank, h('div', { class: 'zones' }, zEls.map(z => z.el)));
+  return {
+    complete: () => place.every(p => p >= 0),
+    check() {
+      let hit = 0;
+      q.items.forEach((it, i) => {
+        const ok = place[i] === it.a; if (ok) hit++;
+        chips[i].classList.add(ok ? 'right' : 'wrong'); chips[i].setAttribute('draggable', 'false');
+        if (!ok) chips[i].append(h('small', { html: '→ ' + q.zones[it.a] }));
+      });
+      return { score: hit / q.items.length, hit, total: q.items.length };
+    }
+  };
+};
+
+/* --- enlazar (con líneas) --- */
+const LINK_COLORS = ['#6366f1', '#0891b2', '#d97706', '#db2777', '#7c3aed', '#059669'];
+R.match = (q, body) => {
+  const L = q.pairs.map((p, i) => ({ t: p[0], i }));
+  const Rr = shuffle(q.pairs.map((p, i) => ({ t: p[1], i })).concat((q.extras || []).map(t => ({ t, i: -1 }))));
+  const link = L.map(() => null);
+  let selL = null, verdict = null;
+  const wrap = h('div', { class: 'match' });
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'mlines');
+  const lel = L.map(o => h('button', { type: 'button', class: 'mitem', html: o.t }));
+  const rel = Rr.map(o => h('button', { type: 'button', class: 'mitem', html: o.t }));
+  const col = k => LINK_COLORS[k % LINK_COLORS.length];
+
+  function draw() {
+    const wr = wrap.getBoundingClientRect();
+    svg.setAttribute('width', wr.width); svg.setAttribute('height', wr.height);
+    svg.innerHTML = '';
+    link.forEach((j, k) => {
+      if (j === null) return;
+      const a = lel[k].getBoundingClientRect(), b = rel[j].getBoundingClientRect();
+      const x1 = a.right - wr.left, y1 = a.top + a.height / 2 - wr.top, x2 = b.left - wr.left, y2 = b.top + b.height / 2 - wr.top;
+      const c = verdict ? (verdict[k] ? '#16a34a' : '#dc2626') : col(k);
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', `M${x1} ${y1} C${x1 + 36} ${y1},${x2 - 36} ${y2},${x2} ${y2}`);
+      p.setAttribute('stroke', c); p.setAttribute('stroke-width', '3.5'); p.setAttribute('fill', 'none'); p.setAttribute('stroke-linecap', 'round');
+      svg.append(p);
+      [[x1, y1], [x2, y2]].forEach(([x, y]) => { const d = document.createElementNS(NS, 'circle'); d.setAttribute('cx', x); d.setAttribute('cy', y); d.setAttribute('r', 5); d.setAttribute('fill', c); svg.append(d); });
+    });
+  }
+  function paint() {
+    lel.forEach((e, k) => { const on = link[k] !== null; e.style.borderColor = on ? col(k) : ''; e.style.background = on ? col(k) + '1f' : ''; e.classList.toggle('pick', selL === k); });
+    rel.forEach((e, j) => { const k = link.indexOf(j); e.style.borderColor = k >= 0 ? col(k) : ''; e.style.background = k >= 0 ? col(k) + '1f' : ''; });
+    draw();
+  }
+  lel.forEach((e, k) => e.addEventListener('click', () => { if (link[k] !== null) link[k] = null; selL = selL === k ? null : k; paint(); }));
+  rel.forEach((e, j) => e.addEventListener('click', () => {
+    const owner = link.indexOf(j);
+    if (selL === null) { if (owner >= 0) { link[owner] = null; paint(); } return; }
+    if (owner >= 0) link[owner] = null;
+    link[selL] = j; selL = null; paint();
+  }));
+  wrap.append(h('div', { class: 'mcol' }, lel), h('div', { class: 'mcol' }, rel), svg);
+  body.append(wrap);
+  requestAnimationFrame(draw);
+  if (window.ResizeObserver) new ResizeObserver(() => draw()).observe(wrap); else window.addEventListener('resize', draw);
+  return {
+    complete: () => link.every(j => j !== null),
+    check() {
+      let hit = 0;
+      verdict = link.map((j, k) => { const ok = j !== null && Rr[j].i === L[k].i; if (ok) hit++; return ok; });
+      [...lel, ...rel].forEach(e => { e.style.borderColor = ''; e.style.background = ''; e.classList.remove('pick'); });
+      lel.forEach((e, k) => {
+        e.classList.add(verdict[k] ? 'right' : 'wrong');
+        if (!verdict[k]) e.append(h('small', { html: '✓ ' + Rr.find(o => o.i === L[k].i).t }));
+        if (link[k] !== null) rel[link[k]].classList.add(verdict[k] ? 'right' : 'wrong');
+      });
+      draw();
+      return { score: hit / L.length, hit, total: L.length };
+    }
+  };
+};
+
+/* --- completar con listas desplegables --- */
+R.fill = (q, body) => {
+  const p = h('p', { class: 'fill' }); const sels = [];
+  q.text.split(/\[\[(\d+)\]\]/).forEach((part, k) => {
+    if (k % 2 === 0) { p.append(h('span', { html: part })); return; }
+    const b = q.blanks[+part];
+    const s = h('select', {}, h('option', { value: '' }, '— elige —'), shuffle(b.o).map(o => h('option', { value: o }, o)));
+    sels[+part] = s; p.append(s);
+  });
+  body.append(p);
+  return {
+    complete: () => sels.every(s => s.value !== ''),
+    check() {
+      let hit = 0;
+      sels.forEach((s, i) => {
+        const ok = s.value === q.blanks[i].a; if (ok) hit++;
+        s.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) s.after(h('span', { class: 'fix' }, '✓ ' + q.blanks[i].a));
+      });
+      return { score: hit / sels.length, hit, total: sels.length };
+    }
+  };
+};
+
+/* --- ordenar --- */
+R.order = (q, body) => {
+  let arr = q.items.map((t, i) => ({ t, i }));
+  if (arr.length > 1) do { arr = shuffle(arr); } while (arr.every((x, k) => x.i === k));
+  const ul = h('ol', { class: 'order' });
+  let dragK = null, done = false;
+  const move = (k, d) => { const n = k + d; if (n < 0 || n >= arr.length) return; [arr[k], arr[n]] = [arr[n], arr[k]]; render(); };
+  function render() {
+    ul.innerHTML = '';
+    arr.forEach((x, k) => {
+      const li = h('li', { class: 'oitem', draggable: 'true' },
+        h('span', { class: 'grip' }, '⋮⋮'), h('span', { class: 'otxt', html: x.t }), h('span', { class: 'oval' }),
+        h('button', { type: 'button', class: 'mv', title: 'Subir', onclick: () => move(k, -1) }, '↑'),
+        h('button', { type: 'button', class: 'mv', title: 'Bajar', onclick: () => move(k, 1) }, '↓'));
+      li.addEventListener('dragstart', e => { dragK = k; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(k)); });
+      li.addEventListener('dragover', e => { e.preventDefault(); li.classList.add('over'); });
+      li.addEventListener('dragleave', () => li.classList.remove('over'));
+      li.addEventListener('drop', e => { e.preventDefault(); if (dragK === null || dragK === k) return; const [m] = arr.splice(dragK, 1); arr.splice(k, 0, m); dragK = null; render(); });
+      ul.append(li);
+    });
+  }
+  render(); body.append(ul);
+  return {
+    complete: () => true,
+    check() {
+      let hit = 0;
+      [...ul.children].forEach((li, k) => {
+        const ok = arr[k].i === k; if (ok) hit++;
+        li.classList.add(ok ? 'right' : 'wrong'); li.setAttribute('draggable', 'false');
+        li.querySelector('.oval').textContent = q.vals ? q.vals[arr[k].i] : '';
+      });
+      return { score: hit / arr.length, hit, total: arr.length };
+    }
+  };
+};
+
+/* --- diagrama de Venn clicable --- */
+let vennCount = 0;
+R.venn = (q, body) => {
+  const id = 'vn' + (++vennCount);
+  const circ = (cx) => `M${cx - 82} 130a82 82 0 1 0 164 0a82 82 0 1 0 -164 0Z`;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 420 260'); svg.setAttribute('class', 'venn');
+  svg.innerHTML = `
+    <defs>
+      <clipPath id="${id}A"><path d="${circ(160)}"/></clipPath>
+      <clipPath id="${id}nA"><path clip-rule="evenodd" d="M0 0H420V260H0Z ${circ(160)}"/></clipPath>
+      <clipPath id="${id}nB"><path clip-rule="evenodd" d="M0 0H420V260H0Z ${circ(260)}"/></clipPath>
+    </defs>
+    <g clip-path="url(#${id}nB)"><rect class="reg" data-r="o" x="8" y="8" width="404" height="244" rx="14" clip-path="url(#${id}nA)"/></g>
+    <circle class="reg" data-r="a" cx="160" cy="130" r="82" clip-path="url(#${id}nB)"/>
+    <circle class="reg" data-r="b" cx="260" cy="130" r="82" clip-path="url(#${id}nA)"/>
+    <circle class="reg" data-r="ab" cx="260" cy="130" r="82" clip-path="url(#${id}A)"/>
+    <rect class="ub" x="8" y="8" width="404" height="244" rx="14"/>
+    <circle class="ol" cx="160" cy="130" r="82"/><circle class="ol" cx="260" cy="130" r="82"/>
+    <text x="108" y="72" font-size="26">A</text><text x="296" y="72" font-size="26">B</text><text x="24" y="38" font-size="20">U</text>`;
+  const legend = h('div', { class: 'legend' },
+    h('span', { html: '<i style="background:rgba(22,163,74,.62)"></i>Acierto' }),
+    h('span', { html: '<i style="background:rgba(220,38,38,.55)"></i>Sobraba' }),
+    h('span', { html: '<i style="background:rgba(22,163,74,.25)"></i>Faltaba' }));
+  const on = new Set(), regs = ['a', 'ab', 'b', 'o'];
+  svg.addEventListener('click', e => {
+    const r = e.target.getAttribute && e.target.getAttribute('data-r'); if (!r) return;
+    if (on.has(r)) on.delete(r); else on.add(r);
+    e.target.classList.toggle('sel', on.has(r));
+  });
+  body.append(svg, legend);
+  return {
+    complete: () => on.size > 0,
+    check() {
+      let hit = 0, wrong = 0; const total = q.ans.length;
+      regs.forEach(r => {
+        const el = svg.querySelector(`[data-r="${r}"]`), want = q.ans.includes(r), got = on.has(r);
+        el.classList.remove('sel');
+        if (want && got) { hit++; el.classList.add('right'); } else if (want) el.classList.add('missed'); else if (got) { wrong++; el.classList.add('wrong'); }
+      });
+      legend.classList.add('on');
+      return { score: Math.max(0, (hit - wrong) / total), hit, total };
+    }
+  };
+};
+
+/* --- respuesta numérica / corta --- */
+R.text = (q, body) => {
+  const inp = h('input', { type: 'text', class: 'txt-in', placeholder: q.ph || 'Escribe tu respuesta…', autocomplete: 'off', maxlength: '60' });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#btn-check').click(); } });
+  const fixed = h('div', { class: 'fix hidden', style: 'margin-top:8px' });
+  body.append(inp, fixed);
+  setTimeout(() => inp.focus(), 380);
+  return {
+    complete: () => inp.value.trim() !== '',
+    check() {
+      const ok = q.ans.map(norm).includes(norm(inp.value));
+      inp.classList.add(ok ? 'right' : 'wrong'); inp.readOnly = true;
+      if (!ok) { fixed.textContent = '✓ Respuesta correcta: ' + q.ans[0]; fixed.classList.remove('hidden'); }
+      return { score: ok ? 1 : 0, hit: ok ? 1 : 0, total: 1 };
+    }
+  };
+};
+R.num = R.text;
+
+/* ==========================================================================
+   LÓGICA DE LA APLICACIÓN
+   ========================================================================== */
+let user = null, EX = [], results = [], cur = 0, checked = false, qa = null, qBody = null;
+let startedAt = 0, attemptId = '', finished = false, inExam = false, lastPayload = null;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.id !== id));
+  $('#who').classList.toggle('hidden', !user);
+  scrollTo({ top: 0, behavior: 'smooth' });
+}
+function newId() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
+
+/* ---------- comunicación con Apps Script (sin problemas de CORS) ----------
+   Se envía el cuerpo como text/plain: es una “petición simple”, por lo que el
+   navegador NO hace la verificación previa (preflight OPTIONS) que Apps Script
+   no sabe responder. Apps Script contesta con cabeceras CORS abiertas.      */
+async function callApi(payload) {
+  const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), CONFIG.TIMEOUT_MS);
+  try {
+    const res = await fetch(CONFIG.API_URL, {
+      method: 'POST', redirect: 'follow', signal: ctrl.signal,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  } finally { clearTimeout(to); }
+}
+
+/* ---------- login ---------- */
+$('#login-form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const err = $('#login-err'); err.classList.add('hidden');
+  const nombre = $('#f-nombre').value.trim(), matricula = $('#f-mat').value.trim(), grupo = $('#f-grupo').value.trim(), clave = $('#f-clave').value;
+  if (nombre.length < 3 || !matricula) { err.textContent = 'Escribe tu nombre completo y tu matrícula.'; err.classList.remove('hidden'); return; }
+  const btn = $('#btn-login'); btn.disabled = true; btn.textContent = 'Verificando…';
+  try {
+    if (DEMO) {
+      user = { nombre, matricula, grupo, intentos: 0, maxIntentos: 99 };
+    } else {
+      const r = await callApi({ action: 'login', nombre, matricula, grupo, clave });
+      if (!r || !r.ok) { err.textContent = (r && r.error) || 'No se pudo iniciar sesión.'; err.classList.remove('hidden'); return; }
+      user = { nombre: r.nombre || nombre, matricula, grupo: r.grupo || grupo, intentos: r.intentos || 0, maxIntentos: r.maxIntentos || 1 };
+    }
+    try { sessionStorage.setItem('conj_user', JSON.stringify(user)); } catch (_) {}
+    goIntro();
+  } catch (e) {
+    err.innerHTML = 'No se pudo conectar con el servidor. Revisa tu internet e inténtalo de nuevo. <span class="small">(' + (e.name === 'AbortError' ? 'tiempo agotado' : 'error de red') + ')</span>';
+    err.classList.remove('hidden');
+  } finally { btn.disabled = false; btn.textContent = 'Entrar'; }
+});
+
+function goIntro() {
+  $('#who-name').textContent = user.nombre.split(' ')[0];
+  $('#intro-title').textContent = CONFIG.TITULO;
+  $('#intro-sub').textContent = `Hola, ${user.nombre}. Cuando estés listo(a), comienza.`;
+  const types = [...new Set(EXAM.map(q => TYPE_LABEL[q.t]))];
+  $('#intro-chips').innerHTML = '';
+  $('#intro-chips').append(h('span', { class: 'pill' }, EXAM.length + ' preguntas'), ...types.map(t => h('span', { class: 'pill tag' }, t)));
+  if (!DEMO) $('#intro-chips').append(h('span', { class: 'pill' }, `Intento ${Math.min(user.intentos + 1, user.maxIntentos)} de ${user.maxIntentos}`));
+  show('screen-intro');
+}
+$('#btn-logout').addEventListener('click', () => {
+  if (inExam && !finished && !confirm('Si sales ahora perderás el avance de este examen. ¿Salir?')) return;
+  inExam = false; user = null; try { sessionStorage.removeItem('conj_user'); } catch (_) {}
+  $('#login-form').reset(); show('screen-login');
+});
+
+/* ---------- examen ---------- */
+$('#btn-start').addEventListener('click', () => {
+  EX = CONFIG.BARAJAR_PREGUNTAS ? shuffle(EXAM) : EXAM.slice();
+  results = []; cur = 0; finished = false; inExam = true; attemptId = newId(); startedAt = Date.now();
+  show('screen-exam'); showQuestion(0);
+});
+
+function updateProgress() {
+  const done = results.filter(Boolean).length, pts = results.reduce((a, r) => a + (r ? r.score : 0), 0);
+  $('#p-text').textContent = `Pregunta ${Math.min(cur + 1, EX.length)} de ${EX.length}`;
+  $('#p-score').textContent = `Puntos: ${fmt(pts)}`;
+  $('#p-bar').style.width = (done / EX.length * 100) + '%';
+}
+
+function showQuestion(i) {
+  cur = i; checked = false; const q = EX[i];
+  const card = $('#qcard'); card.innerHTML = '';
+  card.classList.remove('enter'); void card.offsetWidth; card.classList.add('enter');
+  const hint = TYPE_HINT[q.t];
+  qBody = h('div', { class: 'qbody' });
+  const fbBox = h('div', { id: 'fb-box' });
+  const btnCheck = h('button', { type: 'button', class: 'btn', id: 'btn-check' }, 'Comprobar');
+  const btnNext = h('button', { type: 'button', class: 'btn hidden', id: 'btn-next' }, i === EX.length - 1 ? 'Ver mi resultado 🎉' : 'Siguiente →');
+  card.append(
+    h('div', { class: 'qhead' }, h('div', { class: 'qnum' }, String(i + 1)), h('span', { class: 'pill' }, TYPE_LABEL[q.t]), h('span', { class: 'pill tag' }, q.tag)),
+    h('p', { class: 'prompt', html: q.q }),
+    hint ? h('p', { class: 'hint' }, hint) : h('div', { style: 'height:10px' }),
+    qBody, fbBox, h('div', { class: 'actions' }, btnCheck, btnNext));
+  qa = R[q.t](q, qBody);
+  updateProgress();
+
+  btnCheck.addEventListener('click', () => {
+    if (checked) return;
+    if (!qa.complete()) { toast(INCOMPLETE[q.t] || 'Termina tu respuesta primero.'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); return; }
+    const r = qa.check(); checked = true; qBody.classList.add('locked');
+    results[i] = { score: r.score, tag: q.tag, type: q.t };
+    const kind = r.score >= 0.999 ? 'ok' : r.score <= 0.001 ? 'bad' : 'part';
+    const title = kind === 'ok' ? '¡Correcto! ✅' : kind === 'bad' ? 'No es correcto ❌' : 'Vas bien, pero no del todo 🟡';
+    const detail = kind === 'part' ? ` Obtuviste ${fmt(r.score)} de 1 punto (${r.hit} de ${r.total} aciertos).` : kind === 'ok' ? ' +1 punto.' : ' 0 puntos.';
+    fbBox.innerHTML = '';
+    fbBox.append(h('div', { class: 'fb ' + kind }, h('h3', {}, title + detail), h('p', { html: q.exp })));
+    btnCheck.classList.add('hidden'); btnNext.classList.remove('hidden');
+    updateProgress();
+    fbBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  btnNext.addEventListener('click', () => { if (i < EX.length - 1) showQuestion(i + 1); else finish(); });
+}
+
+/* ---------- resultados ---------- */
+function finish() {
+  finished = true; inExam = false;
+  const N = EX.length, total = results.reduce((a, r) => a + r.score, 0);
+  const pct = Math.round(total / N * 1000) / 10, grade = Math.round(total / N * 100) / 10;
+  const secs = Math.round((Date.now() - startedAt) / 1000);
+  show('screen-result');
+  $('#r-pts').textContent = `${fmt(total)} de ${N}`;
+  $('#r-grade').textContent = String(grade).replace('.', ',');
+  $('#r-pct').textContent = Math.round(pct) + '%';
+  $('#r-time').textContent = `Tiempo: ${Math.floor(secs / 60)} min ${secs % 60} s`;
+  $('#r-title').textContent = pct >= 90 ? '¡Excelente dominio! 🏆' : pct >= 70 ? '¡Muy bien! 🎉' : pct >= 60 ? 'Aprobado, ¡pero repasa! 📘' : 'Necesitas repasar un poco más 💪';
+  const circ = 2 * Math.PI * 64;
+  $('#ring-fg').style.stroke = pct >= 70 ? '#16a34a' : pct >= 60 ? '#d97706' : '#dc2626';
+  requestAnimationFrame(() => setTimeout(() => { $('#ring-fg').style.strokeDashoffset = circ * (1 - pct / 100); }, 80));
+  if (pct >= 80) confetti();
+
+  const rv = $('#review'); rv.innerHTML = '';
+  results.forEach((r, i) => {
+    const k = r.score >= 0.999 ? 'ok' : r.score <= 0.001 ? 'bad' : 'part';
+    rv.append(h('li', {}, h('span', { class: 'ic ' + k }, k === 'ok' ? '✓' : k === 'bad' ? '✕' : '~'),
+      h('div', {}, h('div', {}, `${i + 1}. ${r.tag}`), h('div', { class: 'typ' }, TYPE_LABEL[r.type])), h('span', { class: 'pts' }, fmt(r.score) + ' / 1')));
+  });
+  const weak = [...new Set(results.filter(r => r.score < 0.999).map(r => r.tag))];
+  const wb = $('#weak');
+  if (weak.length) { wb.innerHTML = '📌 <b>Temas para repasar:</b> ' + weak.join(' · '); wb.classList.remove('hidden'); } else wb.classList.add('hidden');
+
+  lastPayload = { action: 'submit', attemptId, matricula: user.matricula, nombre: user.nombre, grupo: user.grupo,
+    puntos: r2(total), maximo: N, porcentaje: pct, calificacion: grade, duracionSeg: secs,
+    detalle: results.map(r => r.score).map(r2), version: 'conjuntos-v1' };
+  sendResult();
+}
+
+async function sendResult() {
+  const box = $('#send-box'); box.className = 'send';
+  if (DEMO) { box.classList.add('fail'); box.innerHTML = '⚠️ <b>Modo de prueba:</b> no se envió nada porque falta configurar <code>API_URL</code> en el HTML.'; return; }
+  try { localStorage.setItem('conj_pending', JSON.stringify(lastPayload)); } catch (_) {}
+  box.textContent = '⏳ Enviando tus resultados a tu profesor(a)… no cierres la página.';
+  let ok = false, msg = '';
+  try {
+    const r = await callApi(lastPayload);
+    if (r && r.ok) { ok = true; msg = r.duplicado ? 'Tus resultados ya estaban registrados.' : `Intento ${r.intento} registrado.`; user.intentos = r.intento || user.intentos + 1; }
+    else msg = (r && r.error) || 'El servidor rechazó el envío.';
+  } catch (e) {
+    // Plan B: si el navegador bloquea la lectura de la respuesta, se envía en modo “no-cors”.
+    // El envío llega igual; el servidor ignora duplicados gracias al identificador único.
+    try {
+      await fetch(CONFIG.API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(lastPayload) });
+      ok = true; msg = 'Enviado (sin confirmación del servidor). Avísale a tu profesor(a) si no ves tu calificación.';
+    } catch (_) { msg = 'No hubo conexión con el servidor.'; }
+  }
+  if (ok) { try { localStorage.removeItem('conj_pending'); } catch (_) {} box.classList.add('ok'); box.innerHTML = '✅ <b>Resultados enviados.</b> ' + msg; }
+  else {
+    box.classList.add('fail'); box.innerHTML = '❌ <b>No se pudo enviar.</b> ' + msg + ' Tus resultados siguen guardados en este equipo.<br>';
+    box.append(h('button', { type: 'button', class: 'btn', onclick: sendResult }, 'Reintentar envío'));
+  }
+}
+
+/* ---------- extras ---------- */
+function confetti() {
+  const c = $('#confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const P = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5, r: 5 + Math.random() * 6, vy: 2 + Math.random() * 4, vx: -2 + Math.random() * 4, rot: Math.random() * 6, col: `hsl(${Math.random() * 360},85%,60%)` }));
+  let t = 0;
+  (function f() {
+    x.clearRect(0, 0, c.width, c.height);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.rot += .1; x.save(); x.translate(p.x, p.y); x.rotate(p.rot); x.fillStyle = p.col; x.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.6); x.restore(); });
+    if (++t < 230) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
+window.addEventListener('beforeunload', e => { if (inExam && !finished) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- arranque ---------- */
+$('#demo-note').classList.toggle('hidden', !DEMO);
+document.title = CONFIG.TITULO;
+try { const s = sessionStorage.getItem('conj_user'); if (s) { user = JSON.parse(s); goIntro(); } } catch (_) {}
+</script>
+</body>
+</html>
